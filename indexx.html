@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theo RWA Quiz - Test Your Knowledge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset and Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Define new, vibrant colors */
+            --color-primary: #4A90E2; /* Bright Blue */
+            --color-secondary: #00C896; /* Teal/Green */
+            --color-background: #f0f4f8;
+            --color-text-dark: #2c3e50;
+            --color-text-light: #ecf0f1;
+            --color-success: #2ecc71;
+            --color-error: #e74c3c;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #4A90E2 0%, #764ba2 100%); /* Vibrant Background Gradient */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 1);
+            border-radius: 24px; /* More rounded corners */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15); /* Stronger Shadow */
+            width: 100%;
+            max-width: 850px;
+            padding: 40px;
+            transition: all 0.5s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            background: linear-gradient(45deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--color-text-dark);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* --- Section Transitions --- */
+        .quiz-section {
+            display: none;
+        }
+
+        .quiz-section.active {
+            display: block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Quiz Elements --- */
+        .question-counter {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--color-primary);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-secondary), var(--color-primary));
+            width: 0%;
+            transition: width 0.4s ease-in-out; /* Smooth fill animation */
+        }
+
+        .question {
+            background: var(--color-background);
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+        }
+
+        .question h3 {
+            color: var(--color-text-dark);
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px; /* Increased gap */
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 14px;
+            padding: 18px 25px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smoother transition */
+            position: relative;
+            font-size: 1rem;
+            color: var(--color-text-dark);
+            font-weight: 500;
+            white-space: pre-wrap;
+        }
+
+        .option:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 8px 15px rgba(74, 144, 226, 0.2);
+        }
+
+        /* --- Selection Feedback Styles --- */
+        .option.correct {
+            border-color: var(--color-success);
+            background: linear-gradient(45deg, rgba(46, 204, 113, 0.1), rgba(46, 204, 113, 0.2));
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
+            animation: pulse 0.8s ease-out;
+        }
+
+        .option.incorrect {
+            border-color: var(--color-error);
+            background: linear-gradient(45deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.2));
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.015); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            display: none;
+            white-space: pre-wrap;
+            border: 1px solid;
+            line-height: 1.5;
+        }
+
+        .feedback.correct {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--color-success);
+            border-color: var(--color-success);
+        }
+
+        .feedback.incorrect {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--color-error);
+            border-color: var(--color-error);
+        }
+
+        /* --- Buttons --- */
+        .buttons {
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* --- Start and Results Screen --- */
+        .start-screen, .results-screen {
+            text-align: center;
+        }
+        
+        .start-screen h2, .results-screen h2 {
+            color: var(--color-text-dark);
+            margin-bottom: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .start-screen p {
+            color: #555;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .score-circle.excellent { background: linear-gradient(45deg, #2ecc71, #27ae60); }
+        .score-circle.good { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .score-circle.average { background: linear-gradient(45deg, #3498db, #2980b9); }
+        .score-circle.poor { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+
+        .score-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .results-message {
+            color: var(--color-text-dark);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 25px 0;
+        }
+
+        .results-breakdown {
+            background: var(--color-background);
+            border-radius: 18px;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 450px;
+            border: 1px solid #ddd;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .breakdown-item strong {
+            color: var(--color-text-dark);
+            font-weight: 700;
+        }
+
+        /* Media Queries for Responsiveness */
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            .logo {
+                font-size: 2rem;
+            }
+            .question h3 {
+                font-size: 1.2rem;
+            }
+            .option {
+                padding: 15px;
+            }
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+            .score-circle {
+                width: 140px;
+                height: 140px;
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">Theo RWA Quiz</div>
+            <div class="subtitle">Test Your Knowledge of Theo's Real-World Asset (RWA) Vision (Korean & English)</div>
+        </div>
+
+        <div id="start-screen" class="quiz-section active start-screen">
+            <h2>Welcome to the Theo Quiz! (Theo 퀴즈에 오신 것을 환영합니다!)</h2>
+            <p>This quiz will test your knowledge of Theo's core mission, the tokenization process, and the details of their first product, thBILL. Let's see how much you know!</p>
+            <div class="buttons">
+                <button class="btn" onclick="startQuiz()">Start Quiz (퀴즈 시작)</button>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="quiz-section">
+            <div class="question-counter">
+                <span id="current-question">1</span> of <span id="total-questions">10</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="question">
+                <h3 id="question-text"></h3>
+                <div class="options" id="options-container">
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="buttons">
+                <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question (다음 질문)</button>
+            </div>
+        </div>
+
+        <div id="results-screen" class="quiz-section results-screen">
+            <h2>Quiz Complete! (퀴즈 완료!)</h2>
+            
+            <div class="score-circle" id="score-circle">
+                <div id="score-percentage">0%</div>
+                <div class="score-text">Score (점수)</div>
+            </div>
+
+            <div class="results-message" id="results-message"></div>
+
+            <div class="results-breakdown">
+                <div class="breakdown-item">
+                    <span>Correct Answers (정답):</span>
+                    <strong id="correct-count">0</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span>Incorrect Answers (오답):</span>
+                    <strong id="incorrect-count">0</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span>Total Questions (총 문제):</span>
+                    <strong id="total-count">0</strong>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn" onclick="restartQuiz()">Take Quiz Again (다시 시도)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data with Korean and English integrated
+        const quizData = [
+            {
+                question: "What institutional barrier does Theo aim to overcome to create a new financial system?\n(Theo가 새로운 금융 시스템을 만들기 위해 극복하고자 하는 제도적 장벽은 무엇입니까?)",
+                options: [
+                    "A: High-speed global money movement systems. (고속 글로벌 자금 이동 시스템.)", 
+                    "B: Lack of standardized smart contracts for RWA issuance. (RWA 발행을 위한 표준화된 스마트 계약 부족.)", 
+                    "C: Gated access to flexible global markets. (유연한 글로벌 시장에 대한 제한된 접근.)", 
+                    "D: The need for multiple regulatory licenses in every jurisdiction. (모든 관할권에서 여러 규제 라이선스가 필요함.)"
+                ],
+                correct: 2,
+                rationale: "Theo states that access to global markets remains 'gated behind institutional barriers and legacy systems,' which is the gap they aim to bridge."
+            },
+            {
+                question: "What is the fundamental asset class Theo is primarily bringing 'onchain' to bridge the gap between traditional finance and DeFi?\n(Theo가 전통 금융과 DeFi 사이의 격차를 해소하기 위해 주로 '온체인'으로 가져오는 근본적인 자산 클래스는 무엇입니까?)",
+                options: [
+                    "A: Non-Fungible Tokens (NFTs). (대체 불가능 토큰.)", 
+                    "B: Institutional-grade derivatives. (기관 등급 파생상품.)", 
+                    "C: High-quality Real-World Assets (RWAs). (고품질 실물 자산.)", 
+                    "D: Purely algorithmic stablecoins. (순수 알고리즘 스테이블코인.)"
+                ],
+                correct: 2,
+                rationale: "The text defines Theo's purpose as bridging the gap 'by bringing high-quality real-world assets (RWAs) onchain.'"
+            },
+            {
+                question: "According to Theo, what is the *first step* in tokenization, which they aim to go *beyond*?\n(Theo에 따르면, 토큰화의 *첫 번째 단계*이자 그들이 *넘어서고자* 하는 것은 무엇입니까?)",
+                options: [
+                    "A: Achieving deep trading liquidity. (깊은 거래 유동성 달성.)", 
+                    "B: Issuance of the tokenized asset. (토큰화된 자산의 발행.)", 
+                    "C: Establishing open-ended composability. (개방형 조합성 확립.)", 
+                    "D: Securing asset management partnerships. (자산 관리 파트너십 확보.)"
+                ],
+                correct: 1,
+                rationale: "The section 'Going Beyond Issuance' states, 'we believe issuance is just the first step in tokenization.'"
+            },
+            {
+                question: "Which of the following is NOT listed as a critical component that Theo's onchain ecosystems must power for tokenized products to achieve true adoption?\n(토큰화된 제품이 진정한 채택을 달성하기 위해 Theo의 온체인 생태계가 제공해야 하는 핵심 구성 요소로 나열되지 *않은* 것은 무엇입니까?)",
+                options: [
+                    "A: Efficient lending. (효율적인 대출.)", 
+                    "B: Regulatory lobbying. (규제 로비.)", 
+                    "C: Deep trading liquidity. (깊은 거래 유동성.)", 
+                    "D: Open-ended composability. (개방형 조합성.)"
+                ],
+                correct: 1,
+                rationale: "The three core components listed are deep trading liquidity, efficient lending, and open-ended composability."
+            },
+            {
+                question: "What was the total amount of the fundraise Theo announced earlier this year to accelerate its vision?\n(Theo가 비전을 가속화하기 위해 올해 초에 발표한 총 자금 조달 금액은 얼마입니까?)",
+                options: [
+                    "A: $10 million. (1천만 달러.)", 
+                    "B: $20 million. (2천만 달러.)", 
+                    "C: $50 million. (5천만 달러.)", 
+                    "D: $200 million. (2억 달러.)"
+                ],
+                correct: 1,
+                rationale: "The 'The Vision' section explicitly states that the company announced a '$20 million fundraise.'"
+            },
+            {
+                question: "What is the name of Theo's first tokenized asset product, described as a basket of institutional-grade tokenized U.S. Treasury bills?\n(기관 등급 토큰화 미국 국채 바구니로 설명되는 Theo의 첫 번째 토큰화된 자산 제품의 이름은 무엇입니까?)",
+                options: [
+                    "A: thBOND.", 
+                    "B: thRWA.", 
+                    "C: thBILL.", 
+                    "D: thULTRA."
+                ],
+                correct: 2,
+                rationale: "The 'Overview' section identifies 'thBILL' as the basket of institutional-grade tokenized U.S. Treasury bills."
+            },
+            {
+                question: "What specific tokenized asset comprises `thBILL` solely at launch?\n(출시 시점에 `thBILL`이 오로지 구성하고 있는 특정 토큰화된 자산은 무엇입니까?)",
+                options: [
+                    "A: USDC.", 
+                    "B: tULTRA.", 
+                    "C: tGOLD. (tGOLD.)", 
+                    "D: FundBridge Token. (펀드브릿지 토큰.)"
+                ],
+                correct: 1,
+                rationale: "The 'Composition' section states that 'At launch, thBILL solely comprises tULTRA,' a wrapped tokenized Treasury bill."
+            },
+            {
+                question: "How does `thBILL` handle interest accrual over time?\n(`thBILL`은 시간이 지남에 따라 발생하는 이자를 어떻게 처리합니까?)",
+                options: [
+                    "A: It uses a re-basing mechanism to increase the number of tokens held. (보유 토큰 수를 늘리는 리베이싱 메커니즘을 사용합니다.)", 
+                    "B: It distributes accrued interest as a separate governance token. (발생한 이자를 별도의 거버넌스 토큰으로 분배합니다.)", 
+                    "C: It is non-rebasing, meaning its value increases as interest accrues. (비 리베이싱(non-rebasing)이며, 이자가 발생함에 따라 그 가치가 증가합니다.)", 
+                    "D: It is a stablecoin and does not accrue interest. (스테이블코인이므로 이자가 발생하지 않습니다.)"
+                ],
+                correct: 2,
+                rationale: "The User Guide states that `thBILL` is non-rebasing, meaning that instead of increasing the token count, its value increases over time as interest is accrued."
+            },
+            {
+                question: "What is a mandatory requirement for users to be able to mint and redeem `thBILL`?\n(사용자가 `thBILL`을 민팅(발행)하고 상환할 수 있기 위한 필수 요구 사항은 무엇입니까?)",
+                options: [
+                    "A: Holding a minimum of $1,000 worth of AAVE tokens. (최소 1,000 달러 상당의 AAVE 토큰 보유.)", 
+                    "B: Being an accredited institutional investor. (공인된 기관 투자자일 것.)", 
+                    "C: Passing KYC (Know Your Customer) verification. (KYC (고객 알기 제도) 확인 통과.)", 
+                    "D: Signing a waiver confirming no claims over underlying assets. (기초 자산에 대한 청구권 포기 각서에 서명.)"
+                ],
+                correct: 2,
+                rationale: "The Minting and Redemption section states: 'thBILL can only be minted and redeemed by users who have passed KYC.'"
+            },
+            {
+                question: "Which of the following is listed as a supported ecosystem where `thBILL` is available?\n(다음 중 `thBILL`을 사용할 수 있는 지원되는 생태계로 나열된 것은 무엇입니까?)",
+                options: [
+                    "A: Solana. (솔라나.)", 
+                    "B: Polygon. (폴리곤.)", 
+                    "C: HyperEVM. (HyperEVM.)", 
+                    "D: BNB Smart Chain. (BNB 스마트 체인.)"
+                ],
+                correct: 2,
+                rationale: "The Supported Ecosystems section lists Ethereum, Arbitrum, Base, and HyperEVM as available networks for `thBILL`."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = -1;
+        let quizCompleted = false;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            document.getElementById('total-questions').textContent = quizData.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            const question = quizData[currentQuestion];
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            // Update progress bar
+            const progress = ((currentQuestion) / quizData.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            // Reset UI
+            selectedOption = -1;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        function selectOption(index) {
+            if (selectedOption !== -1) return; // Prevent multiple selections
+
+            selectedOption = index;
+            const options = document.querySelectorAll('.option');
+            const question = quizData[currentQuestion];
+            
+            // Show correct/incorrect feedback
+            options.forEach((option, i) => {
+                if (i === question.correct) {
+                    option.classList.add('correct');
+                } else if (i === selectedOption && i !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+
+            // Update score and show feedback
+            const feedback = document.getElementById('feedback');
+            if (selectedOption === question.correct) {
+                score++;
+                feedback.textContent = '🎉 Correct! Well done! (🎉 정답입니다! 잘하셨어요!)';
+                feedback.className = 'feedback correct';
+            } else {
+                // Get only the English option text and the Korean option text for the correct answer
+                const correctAnswerTextFull = question.options[question.correct];
+                const englishAnswer = correctAnswerTextFull.split('(')[0].trim();
+                const koreanAnswer = correctAnswerTextFull.match(/\(([^)]+)\)/)[1].trim();
+
+                feedback.textContent = `❌ Incorrect. The correct answer is: ${englishAnswer} (${koreanAnswer})\n\nRationale (해설): ${question.rationale}`;
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.style.display = 'block';
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            setTimeout(loadQuestion, 300); // Small delay for smooth transition
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('results-screen').classList.add('active');
+            
+            // Final progress bar update
+            document.getElementById('progress-fill').style.width = '100%';
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            const scoreCircle = document.getElementById('score-circle');
+            
+            document.getElementById('score-percentage').textContent = percentage + '%';
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('incorrect-count').textContent = quizData.length - score;
+            document.getElementById('total-count').textContent = quizData.length;
+            
+            // Set score circle color and message based on performance
+            let message = '';
+            if (percentage >= 80) {
+                scoreCircle.className = 'score-circle excellent';
+                message = '🏆 Excellent! You\'re a Theo expert! (훌륭합니다! 당신은 Theo 전문가입니다!)';
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'score-circle good';
+                message = '👏 Good job! You did well! (잘하셨어요! 좋은 성적입니다!)';
+            } else if (percentage >= 40) {
+                scoreCircle.className = 'score-circle average';
+                message = '👍 Not bad! Keep learning about Theo\'s features! (나쁘지 않아요! Theo의 기능에 대해 계속 학습하세요!)';
+            } else {
+                scoreCircle.className = 'score-circle poor';
+                message = '💪 Don\'t give up! Review the information on Theo and try again! (포기하지 마세요! Theo 정보를 검토하고 다시 시도하세요!)';
+            }
+            
+            document.getElementById('results-message').textContent = message;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = -1;
+            document.getElementById('results-screen').classList.remove('active');
+            document.getElementById('start-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
